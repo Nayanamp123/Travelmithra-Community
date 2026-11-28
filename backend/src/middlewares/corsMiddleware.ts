@@ -8,6 +8,8 @@ const defaultCorsOrigins = [
   'http://localhost:4002',
   'https://travelmithra-community-frontend-39psl1crb.vercel.app',
   'https://dev.travelmithra.com',
+  'https://dev-api.travelmithra.com',
+  'https://app.travelmithra.com',
 ];
 
 const corsOrigins = [...defaultCorsOrigins, ...(process.env.CORS_ORIGINS || '')

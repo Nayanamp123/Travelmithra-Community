@@ -131,7 +131,7 @@ async function initializeDatabase() {
     await queryDatabase(`
     UPDATE users
     SET role = 'team_lead'
-    WHERE UPPER(TRIM(name)) IN ('SANJU', 'UMA MAHESHWARI')
+    WHERE UPPER(TRIM(name)) IN ('SANJU', 'UMA MAHESHWARI','DEVIKA','BISMI')
   `);
     await ensureReferralCodes();
     await queryDatabase('ALTER TABLE users ALTER COLUMN referral_code SET NOT NULL');
@@ -231,7 +231,6 @@ async function initializeDatabase() {
         previous NUMERIC NOT NULL DEFAULT 0,
         adults INT NOT NULL DEFAULT 1,
         kids INT NOT NULL DEFAULT 0,
-        infants INT NOT NULL DEFAULT 0,
         executive VARCHAR(100) NOT NULL,
         active BOOLEAN NOT NULL DEFAULT TRUE,
         payment_mode VARCHAR(50) NOT NULL,
@@ -262,9 +261,6 @@ async function initializeDatabase() {
     `);
     await queryDatabase(`
       ALTER TABLE bookings ADD COLUMN IF NOT EXISTS kids INT NOT NULL DEFAULT 0
-    `);
-    await queryDatabase(`
-      ALTER TABLE bookings ADD COLUMN IF NOT EXISTS infants INT NOT NULL DEFAULT 0
     `);
     await queryDatabase(`
       ALTER TABLE bookings ADD COLUMN IF NOT EXISTS executive VARCHAR(100) NOT NULL DEFAULT ''
