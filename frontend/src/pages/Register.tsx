@@ -58,7 +58,7 @@ export default function Register({ onRegister }: RegisterProps) {
     try {
       if (!registrationChallenge) {
         const sent = await authAPI.sendRegistrationOtp({ name: pending.name, username: pending.username, phone: pending.phone, password: pending.password, avatar: pending.avatar, referralCode: pending.referral || undefined, termsAccepted: true, consultantId, salesExecutive: pending.salesExecutive });
-        setRegistrationChallenge(sent.challengeId); setError(`Enter the OTP sent to ${sent.maskedEmail}.`); setLoading(false); return;
+        setRegistrationChallenge(sent.challengeId); setError(sent.devOtp ? `Development OTP: ${sent.devOtp}` : `Enter the OTP sent to ${sent.maskedEmail}.`); setLoading(false); return;
       }
       const response = await authAPI.verifyRegistrationOtp(registrationChallenge, registrationOtp);
       onRegister(response.user); navigate('/dashboard');
@@ -76,15 +76,15 @@ export default function Register({ onRegister }: RegisterProps) {
     {step === 'details' ? <>
       <p className="section-kicker">Join Travelmithra</p><h3>Create your account</h3><p className="auth-copy">Enter your details to apply as an agent.</p>
       {error && <div className="error-message">{error}</div>}
-      <form onSubmit={continueToRules}>
-        <label htmlFor="registerName">Member name</label><input id="registerName" name="registerName" type="text" placeholder="Your name" required />
-        <label htmlFor="consultantId">Consultant ID</label><input id="consultantId" name="consultantId" type="text" value={consultantId} readOnly aria-label="Automatically generated consultant ID" />
-        <label htmlFor="registerPhone">Phone number</label><input id="registerPhone" name="registerPhone" type="tel" placeholder="Your phone number" required />
-        <label htmlFor="salesExecutive">Team Lead</label><select id="salesExecutive" name="salesExecutive" defaultValue="SANJU" required><option value="SANJU">SANJU</option><option value="UMA MAHESHWARI">UMA MAHESHWARI</option></select>
-        <label htmlFor="referralCode">Referral link or code <span className="optional-label">(optional)</span></label><input id="referralCode" name="referralCode" type="text" defaultValue={referral} placeholder="Paste referral link or code" autoComplete="off" /><small className="field-hint">If someone shared a Travelmithra referral link, paste it here.</small>
-        <label htmlFor="registerUsername">Email address</label><input id="registerUsername" name="registerUsername" type="email" placeholder="agent@example.com" required />
-        <label htmlFor="registerPassword">Password</label><input id="registerPassword" name="registerPassword" type="password" placeholder="Choose a password" required />
-        <label htmlFor="registerAvatar">Profile picture</label><label className="file-input-wrapper" htmlFor="registerAvatar"><input id="registerAvatar" name="registerAvatar" type="file" accept="image/*" /><span className="file-input-icon">Choose profile image</span></label>
+      <form onSubmit={continueToRules} className="register-details-form">
+        <div><label htmlFor="registerName">Member name</label><input id="registerName" name="registerName" type="text" placeholder="Your name" required /></div>
+        <div><label htmlFor="consultantId">Consultant ID</label><input id="consultantId" name="consultantId" type="text" value={consultantId} readOnly aria-label="Automatically generated consultant ID" /></div>
+        <div><label htmlFor="registerPhone">Phone number</label><input id="registerPhone" name="registerPhone" type="tel" placeholder="Your phone number" required /></div>
+        <div><label htmlFor="salesExecutive">Team Lead</label><select id="salesExecutive" name="salesExecutive" defaultValue="SANJU" required><option value="SANJU">SANJU</option><option value="UMA MAHESHWARI">UMA MAHESHWARI</option></select></div>
+        <div className="register-referral-field"><label htmlFor="referralCode">Referral link or code <span className="optional-label">(optional)</span></label><input id="referralCode" name="referralCode" type="text" defaultValue={referral} placeholder="Paste referral link or code" autoComplete="off" /><small className="field-hint">If someone shared a Travelmithra referral link, paste it here.</small></div>
+        <div><label htmlFor="registerUsername">Email address</label><input id="registerUsername" name="registerUsername" type="email" placeholder="agent@example.com" required /></div>
+        <div><label htmlFor="registerPassword">Password</label><input id="registerPassword" name="registerPassword" type="password" placeholder="Choose a password" required /></div>
+        <div><label htmlFor="registerAvatar">Profile picture</label><label className="file-input-wrapper" htmlFor="registerAvatar"><input id="registerAvatar" name="registerAvatar" type="file" accept="image/*" /><span className="file-input-icon">Choose profile image</span></label></div>
         <button type="submit" className="primary-btn">Continue to rules</button>
       </form>
       <p className="auth-switch">Already have an account? <Link to="/login">Login</Link></p>

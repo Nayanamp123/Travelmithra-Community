@@ -161,28 +161,34 @@ export default function Community({ currentUser }: CommunityProps) {
   };
 
   return (
-    <section className="page-section" id="community">
-      <div className="page-header">
-        <h2>Community</h2>
-        <p>Connect with fellow travelers and share your holiday experiences</p>
+    <section className="page-section manage-roles-page" id="community">
+      <div className="manage-roles-hero">
+        <div><span className="manage-roles-kicker">ADMINISTRATION</span><h2>Manage Roles</h2><p>Control member access, team assignments, and account status from one place.</p></div>
+        <div className="manage-roles-hero-mark">RBAC</div>
       </div>
 
-      <div className="card community-members-card">
-        <h3>Community Members</h3>
+      <div className="manage-roles-stats">
+        <div><span>Total members</span><strong>{members.length}</strong></div>
+        <div><span>Team leads</span><strong>{members.filter((member) => member.role === 'team_lead').length}</strong></div>
+        <div><span>Assigned leads</span><strong>{members.filter((member) => member.sales_executive).length}</strong></div>
+      </div>
+
+      <div className="card community-members-card manage-roles-card">
+        <div className="manage-roles-card-heading"><div><span className="manage-roles-kicker">DIRECTORY</span><h3>Member permissions</h3><p>Review each account and update access levels when needed.</p></div><div className="manage-roles-actions">
 
         {loadingMembers && <p>Loading registered users...</p>}
         {membersError && <div className="error-message">{membersError}</div>}
         {isSuperAdmin && (
           <div style={{ marginTop: 12, display: 'flex', gap: 8 }}>
-            <button className="primary-btn" onClick={() => setManaging((m) => !m)}>
+            <button className="primary-btn manage-roles-button" onClick={() => setManaging((m) => !m)}>
               {managing ? 'Close Manager' : 'Manage Members'}
             </button>
-            <button className="primary-btn" onClick={exportCSV}>
+            <button className="secondary-btn manage-roles-button" onClick={exportCSV}>
               Export CSV
             </button>
             {actionMessage && <span style={{ marginLeft: 8 }}>{actionMessage}</span>}
           </div>
-        )}
+        )}</div></div>
 
         {!loadingMembers && !membersError && (
             <div className="community-members-table-wrap">
@@ -220,10 +226,10 @@ export default function Community({ currentUser }: CommunityProps) {
                               value={member.role ?? 'member'}
                               onChange={(e) => updateRole(member.id, e.target.value)}
                             >
-                              <option value="member">member</option>
-                              <option value="moderator">moderator</option>
-                              <option value="team_lead">team_lead</option>
-                              <option value="superadmin">superadmin</option>
+                              <option value="admin">Admin</option>
+                              <option value="sales_executive">Sales Executive</option>
+                              <option value="agent">Agent</option>
+                              <option value="customer">Customer</option>
                             </select>
                             <select
                               style={{ marginLeft: 8 }}

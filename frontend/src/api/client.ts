@@ -208,6 +208,12 @@ export const adminAPI = {
     return response.json();
   },
 
+  createAgent: async (credentials: AdminCredentials, agent: { name: string; phone: string; salesExecutive: string }) => {
+    const response = await request('/admin/agents', { method: 'POST', headers: adminHeaders(credentials), body: JSON.stringify(agent) });
+    if (!response.ok) { const error = await response.json(); throw new Error(error.error || 'Failed to create agent'); }
+    return response.json();
+  },
+
   updateUserRole: async (credentials: AdminCredentials, userId: number, role: string) => {
     const response = await request(`/admin/users/${userId}/role`, {
       method: 'PATCH',

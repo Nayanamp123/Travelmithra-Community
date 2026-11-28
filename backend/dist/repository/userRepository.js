@@ -98,7 +98,7 @@ async function findAdminCustomerByCredentials(name, password) {
     };
 }
 async function findApprovedBookingsForCustomer(name) {
-    const result = await (0, database_1.queryDatabase)(`SELECT id, customer, route, date, amount, received, previous, adults, kids,
+    const result = await (0, database_1.queryDatabase)(`SELECT id, customer, route, date, amount, received, previous, adults, kids, infants,
             executive, active, payment_mode AS "paymentMode", remarks
      FROM bookings
      WHERE LOWER(TRIM(customer)) = LOWER(TRIM($1)) AND active = TRUE

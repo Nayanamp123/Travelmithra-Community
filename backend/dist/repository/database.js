@@ -101,6 +101,24 @@ async function initializeDatabase() {
     await queryDatabase('ALTER TABLE users ADD COLUMN IF NOT EXISTS referred_by INTEGER');
     await queryDatabase("ALTER TABLE users ADD COLUMN IF NOT EXISTS role VARCHAR(50) DEFAULT 'member'");
     await queryDatabase("ALTER TABLE users ADD COLUMN IF NOT EXISTS sales_executive VARCHAR(50)");
+    await queryDatabase(`
+    UPDATE users
+    SET role = CASE
+      WHEN role IN ('admin', 'superadmin', 'sales_executive', 'team_lead', 'agent', 'customer', 'member') THEN role
+      ELSE 'member'
+    END
+  `);
+    await queryDatabase(`
+    DO $$
+    BEGIN
+      IF NOT EXISTS (
+        SELECT 1 FROM pg_constraint WHERE conname = 'users_role_check'
+      ) THEN
+        ALTER TABLE users ADD CONSTRAINT users_role_check
+        CHECK (role IN ('admin', 'superadmin', 'sales_executive', 'team_lead', 'agent', 'customer', 'member'));
+      END IF;
+    END $$;
+  `);
     await queryDatabase('ALTER TABLE users ADD COLUMN IF NOT EXISTS username VARCHAR(255)');
     await queryDatabase('ALTER TABLE users ADD COLUMN IF NOT EXISTS phone VARCHAR(50)');
     await queryDatabase(`CREATE TABLE IF NOT EXISTS agent_login_otps (challenge_id UUID PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE, otp_hash VARCHAR(64) NOT NULL, expires_at TIMESTAMP NOT NULL, attempts INTEGER NOT NULL DEFAULT 0, created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`);
@@ -213,6 +231,7 @@ async function initializeDatabase() {
         previous NUMERIC NOT NULL DEFAULT 0,
         adults INT NOT NULL DEFAULT 1,
         kids INT NOT NULL DEFAULT 0,
+        infants INT NOT NULL DEFAULT 0,
         executive VARCHAR(100) NOT NULL,
         active BOOLEAN NOT NULL DEFAULT TRUE,
         payment_mode VARCHAR(50) NOT NULL,
@@ -243,6 +262,9 @@ async function initializeDatabase() {
     `);
     await queryDatabase(`
       ALTER TABLE bookings ADD COLUMN IF NOT EXISTS kids INT NOT NULL DEFAULT 0
+    `);
+    await queryDatabase(`
+      ALTER TABLE bookings ADD COLUMN IF NOT EXISTS infants INT NOT NULL DEFAULT 0
     `);
     await queryDatabase(`
       ALTER TABLE bookings ADD COLUMN IF NOT EXISTS executive VARCHAR(100) NOT NULL DEFAULT ''

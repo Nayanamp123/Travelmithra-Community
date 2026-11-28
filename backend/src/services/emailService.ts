@@ -1,4 +1,8 @@
 import nodemailer from 'nodemailer';
+import dotenv from 'dotenv';
+import path from 'path';
+
+dotenv.config({ path: path.resolve(__dirname, '../../.env') });
 
 const transporter = nodemailer.createTransport({
   host: process.env.SMTP_HOST,
@@ -18,3 +22,5 @@ export async function sendOtpEmail(to: string, otp: string): Promise<void> {
     text: `Your Travelmithra verification OTP is ${otp}. It expires in 10 minutes.`,
   });
 }
+
+

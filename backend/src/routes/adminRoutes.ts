@@ -1,7 +1,7 @@
 import express, { NextFunction, Request, Response } from 'express';
 import { asyncHandler } from '../middlewares/asyncHandler';
 import { adminAuthMiddleware } from '../middlewares/adminAuthMiddleware';
-import { loginAdmin, getUsers, updateUserRole, deleteUser, isAdminRequest } from '../controllers/adminController';
+import { loginAdmin, getUsers, createAgent, updateUserRole, deleteUser, isAdminRequest } from '../controllers/adminController';
 import {
   getCustomers,
   createCustomer,
@@ -37,6 +37,7 @@ router.use(adminAuthMiddleware);
 router.post('/send-otp', asyncHandler(sendOtp));
 router.post('/verify-otp', asyncHandler(verifyOtp));
 router.get('/users', asyncHandler(getUsers));
+router.post('/agents', requireAdmin, asyncHandler(createAgent));
 router.patch('/users/:userId/role', asyncHandler(updateUserRole));
 router.delete('/users/:userId', asyncHandler(deleteUser));
 

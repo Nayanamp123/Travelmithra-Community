@@ -9,6 +9,7 @@ exports.verifyOtp = verifyOtp;
 exports.loginAdmin = loginAdmin;
 exports.isAdminRequest = isAdminRequest;
 exports.getUsers = getUsers;
+exports.createAgent = createAgent;
 exports.updateUserRole = updateUserRole;
 exports.deleteUser = deleteUser;
 exports.getCustomers = getCustomers;
@@ -24,6 +25,7 @@ exports.updateBookingStatus = updateBookingStatus;
 const adminService_1 = require("../services/adminService");
 const database_1 = require("../repository/database");
 const emailService_1 = require("../services/emailService");
+const userService_1 = require("../services/userService");
 const crypto_1 = __importDefault(require("crypto"));
 exports.pendingOtps = new Map();
 async function sendOtp(req, res, next) {
@@ -78,6 +80,21 @@ async function getUsers(req, res, next) {
     try {
         const users = await (0, adminService_1.getAllUsers)();
         res.json(users);
+    }
+    catch (error) {
+        next(error);
+    }
+}
+async function createAgent(req, res, next) {
+    try {
+        const name = String(req.body.name || '').trim();
+        const phone = String(req.body.phone || '').trim();
+        const salesExecutive = String(req.body.salesExecutive || '').trim();
+        if (!name || !/^\d{10}$/.test(phone) || !salesExecutive)
+            return res.status(400).json({ error: 'Agent name, 10-digit phone, and sales executive are required' });
+        const username = `${name.toLowerCase().replace(/[^a-z0-9]+/g, '.')}.${Date.now()}@travelmithra.local`;
+        const user = await (0, userService_1.registerUser)(name, username, phone, `Agent@${phone}`, null, null, true, 'agent', salesExecutive);
+        res.status(201).json(user);
     }
     catch (error) {
         next(error);
@@ -198,6 +215,7 @@ async function getBookings(req, res) {
         previous,
         adults,
         kids,
+        infants,
         executive,
         active,
         payment_mode AS "paymentMode",
@@ -242,6 +260,7 @@ async function createBooking(req, res) {
           previous,
           adults,
           kids,
+          infants,
           executive,
           active,
           payment_mode,
@@ -261,7 +280,8 @@ async function createBooking(req, res) {
           $10,
           $11,
           $12,
-          $13
+          $13,
+          $14
         )
       ON CONFLICT (id)
       DO UPDATE SET
@@ -273,6 +293,7 @@ async function createBooking(req, res) {
         previous = EXCLUDED.previous,
         adults = EXCLUDED.adults,
         kids = EXCLUDED.kids,
+        infants = EXCLUDED.infants,
         executive = EXCLUDED.executive,
         active = EXCLUDED.active,
         payment_mode = EXCLUDED.payment_mode,
@@ -287,6 +308,7 @@ async function createBooking(req, res) {
         previous,
         adults,
         kids,
+        infants,
         executive,
         active,
         payment_mode AS "paymentMode",
@@ -302,6 +324,7 @@ async function createBooking(req, res) {
             b.previous || 0,
             b.adults || 1,
             b.kids || 0,
+            b.infants || 0,
             b.executive,
             b.active ?? true,
             b.paymentMode || 'BANK TRANSFER',

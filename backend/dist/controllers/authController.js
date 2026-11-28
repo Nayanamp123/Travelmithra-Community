@@ -43,8 +43,17 @@ async function sendRegistrationOtp(req, res, next) {
         const challengeId = crypto_1.default.randomUUID();
         const otp = String(crypto_1.default.randomInt(100000, 1000000));
         await (0, database_1.queryDatabase)('INSERT INTO agent_registration_otps (challenge_id, payload, otp_hash, expires_at) VALUES ($1, $2, $3, CURRENT_TIMESTAMP + INTERVAL \'10 minutes\')', [challengeId, { name, username, phone, password, avatar, referralCode, termsAccepted, consultantId, salesExecutive }, otpHash(otp)]);
-        await (0, emailService_1.sendOtpEmail)(String(username).trim(), otp);
-        res.json({ message: 'Registration OTP sent', challengeId, maskedEmail: `${String(username).slice(0, 2)}***${String(username).slice(String(username).indexOf('@'))}` });
+        try {
+            await (0, emailService_1.sendOtpEmail)(String(username).trim(), otp);
+            res.json({ message: 'Registration OTP sent', challengeId, maskedEmail: `${String(username).slice(0, 2)}***${String(username).slice(String(username).indexOf('@'))}` });
+        }
+        catch (mailError) {
+            if (process.env.NODE_ENV !== 'production') {
+                console.warn('SMTP unavailable in development; using the registration OTP shown in the local UI.', mailError instanceof Error ? mailError.message : mailError);
+                return res.json({ message: 'Development OTP generated', challengeId, devOtp: otp, maskedEmail: `${String(username).slice(0, 2)}***${String(username).slice(String(username).indexOf('@'))}` });
+            }
+            throw mailError;
+        }
     }
     catch (error) {
         next(error);
@@ -95,15 +104,6 @@ async function login(req, res, next) {
         const bookings = user.role === 'customer'
             ? await (0, userRepository_1.findApprovedBookingsForCustomer)(user.name)
             : [];
-        if (user.role === 'agent' || user.role === 'sales_executive') {
-            if (!user.email)
-                return res.status(400).json({ error: 'No email address is registered for this agent' });
-            const challengeId = crypto_1.default.randomUUID();
-            const otp = String(crypto_1.default.randomInt(100000, 1000000));
-            await (0, database_1.queryDatabase)('INSERT INTO agent_login_otps (challenge_id, user_id, otp_hash, expires_at) VALUES ($1, $2, $3, CURRENT_TIMESTAMP + INTERVAL \'10 minutes\')', [challengeId, user.id, otpHash(otp)]);
-            await (0, emailService_1.sendOtpEmail)(user.email, otp);
-            return res.json({ message: 'OTP sent', otpRequired: true, challengeId, maskedEmail: `${String(user.email).slice(0, 2)}***${String(user.email).slice(String(user.email).indexOf('@'))}` });
-        }
         res.json({ message: 'Login successful', user, bookings });
     }
     catch (error) {
