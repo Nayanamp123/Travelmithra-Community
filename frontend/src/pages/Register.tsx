@@ -58,7 +58,7 @@ export default function Register({ onRegister }: RegisterProps) {
     try {
       if (!registrationChallenge) {
         const sent = await authAPI.sendRegistrationOtp({ name: pending.name, username: pending.username, phone: pending.phone, password: pending.password, avatar: pending.avatar, referralCode: pending.referral || undefined, termsAccepted: true, consultantId, salesExecutive: pending.salesExecutive });
-        setRegistrationChallenge(sent.challengeId); setError(sent.devOtp ? `Development OTP: ${sent.devOtp}` : `Enter the OTP sent to ${sent.maskedEmail}.`); setLoading(false); return;
+        setRegistrationChallenge(sent.challengeId); setError(`Enter the OTP sent to ${sent.maskedEmail}.`); setLoading(false); return;
       }
       const response = await authAPI.verifyRegistrationOtp(registrationChallenge, registrationOtp);
       onRegister(response.user); navigate('/dashboard');

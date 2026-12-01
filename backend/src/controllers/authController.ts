@@ -37,10 +37,6 @@ export async function sendRegistrationOtp(req: Request, res: Response, next: Nex
       await sendOtpEmail(String(username).trim(), otp);
       res.json({ message: 'Registration OTP sent', challengeId, maskedEmail: `${String(username).slice(0, 2)}***${String(username).slice(String(username).indexOf('@'))}` });
     } catch (mailError) {
-      if (process.env.NODE_ENV !== 'production') {
-        console.warn('SMTP unavailable in development; using the registration OTP shown in the local UI.', mailError instanceof Error ? mailError.message : mailError);
-        return res.json({ message: 'Development OTP generated', challengeId, devOtp: otp, maskedEmail: `${String(username).slice(0, 2)}***${String(username).slice(String(username).indexOf('@'))}` });
-      }
       throw mailError;
     }
   } catch (error) { next(error); }
